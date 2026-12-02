@@ -8,3 +8,6 @@ program
 runner
 *.cmake
 MakeFile
+
+# Rust output
+**/target/*
