@@ -14,15 +14,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn is_valid(barcode: &str, pattern_length: usize) -> bool {
   let mut match_str = vec!['?'; pattern_length];
-  let mut match_index = 0;
-  for c in barcode.chars() {
+  for (i, c) in barcode.chars().enumerate() {
+    let match_index = i % pattern_length;
     if c == '?' {}
     else if match_str[match_index] == '?' {
       match_str[match_index] = c;
     } else if match_str[match_index] != c {
       return false;
     }
-    match_index = (match_index + 1) % match_str.len();
   }
   return true;
 }
