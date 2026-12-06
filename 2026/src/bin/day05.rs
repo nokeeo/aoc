@@ -16,7 +16,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
   let args: Vec<String> = env::args().collect();
   let file = File::open(&args[1])?;
   let lines = io::BufReader::new(file).lines();
-  println!("{}", part_1(lines));
+  //println!("{}", part_1(lines));
+  println!("{}", part_2(lines));
   return Ok(());
 }
 
@@ -62,34 +63,32 @@ fn apply(op: &Op, value: isize) -> isize {
   }
 }
 
+fn parse_ops(line: &str) -> Vec<Op> {
+  let op_strings = line.split(' ');
+  let mut ops: Vec<Op> = vec![];
+  for op_str in op_strings {
+    let chars: Vec<char> = op_str.chars().collect();
+    let op = if op_str == "[bksp]" {
+      Op::Divide(10)
+    } else if op_str == "[oct]" {
+      Op::Oct()
+    } else if op_str.contains('*') {
+      Op::Multiply(chars[2].to_string().parse::<isize>().unwrap())
+    } else if op_str.contains('/') {
+      Op::Divide(chars[2].to_string().parse::<isize>().unwrap())
+    } else if op_str.contains("->") {
+      Op::Replace(chars[1].to_string().parse::<isize>().unwrap(), chars[4].to_string().parse::<isize>().unwrap())
+    } else {
+      Op::Append(chars[1].to_string().parse::<isize>().unwrap())
+    };
+    ops.push(op);
+  }
+  return ops;
+}
+
 fn part_1(lines: std::io::Lines<io::BufReader<File>>) -> isize {
   for line in lines.map_while(Result::ok) {
-    let op_strings = line.split(' ');
-    let mut ops: Vec<Op> = vec![];
-    for op_str in op_strings {
-      let chars: Vec<char> = op_str.chars().collect();
-      let op = if op_str == "[bksp]" {
-        Op::Divide(10)
-      } else if op_str == "[oct]" {
-        Op::Oct()
-      } else if op_str.contains('*') {
-        Op::Multiply(chars[2].to_string().parse::<isize>().unwrap())
-      } else if op_str.contains('/') {
-        Op::Divide(chars[2].to_string().parse::<isize>().unwrap())
-      } else if op_str.contains("->") {
-        Op::Replace(chars[1].to_string().parse::<isize>().unwrap(), chars[4].to_string().parse::<isize>().unwrap())
-      } else {
-        Op::Append(chars[1].to_string().parse::<isize>().unwrap())
-      };
-      ops.push(op);
-    }
-
-    // println!("{}", apply(Op::Oct(), 123));
-    // println!("{}", apply(Op::Oct(), 173));
-    // println!("{}", apply(Op::Replace(0, 2), 0));
-    // println!("{}", apply(Op::Replace(0, 3), 1001));
-
-
+    let ops = parse_ops(&line);
     let mut nums = HashSet::<isize>::new();
     for op1 in &ops {
       let v1 = apply(&op1, 0);
@@ -104,6 +103,25 @@ fn part_1(lines: std::io::Lines<io::BufReader<File>>) -> isize {
       }
     }
     return nums.into_iter().sum();
+  }
+  return 0;
+}
+
+fn part_2(lines: std::io::Lines<io::BufReader<File>>) -> isize {
+  for line in lines.map_while(Result::ok) {
+    let ops = parse_ops(&line);
+    let mut results = HashSet::<isize>::new();
+    let mut next_nums = vec!(0);
+    while let Some(next) = next_nums.pop() {
+      if results.contains(&next) { continue; }
+      results.insert(next);
+      for op in &ops {
+        let apply_result = apply(op, next);
+        if apply_result > 9999 { continue; }
+        next_nums.push(apply_result);
+      }
+    }
+    return results.into_iter().sum();
   }
   return 0;
 }
